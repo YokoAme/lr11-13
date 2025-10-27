@@ -77,7 +77,7 @@
       display:flex;
       flex-direction:column;
       min-height:0;
-      overflow-y:auto;
+      overflow:hidden; 
     }
     @media (min-width:768px){
       .layout{
@@ -92,6 +92,7 @@
       flex-direction:column;
       align-items:center;
       padding:0;
+      min-height:0;
     }
     @media (min-width:768px){
       .layout__main{padding-right:24px;}
@@ -107,20 +108,20 @@
       display:flex;
       flex-direction:column;
       align-items:center;
-      padding-bottom:88px; 
+      min-height:0;
+      flex:1;
     }
     @media (min-width:768px){
       .screen{
         max-width:none;
         width:100%;
         align-items:center;
-        padding-bottom:0;
       }
     }
 
     .header{
       text-align:center;
-      margin-bottom:24px;
+      margin-bottom:16px;
     }
     .header__title{
       font-size:28px;
@@ -163,44 +164,59 @@
       }
     }
 
-    .body-block{
+    .mobile-column{
+      display:flex;
+      flex-direction:column;
       width:100%;
+      flex:1;
+      min-height:0;
+    }
+
+    .flower-block{
+      flex-shrink:0;
       display:flex;
       flex-direction:column;
       align-items:center;
-      gap:24px;
+      text-align:center;
+      padding:8px 16px 16px;
     }
-    @media (min-width:768px){
-      .body-block{
-        flex-direction:row;
-        justify-content:center;
-        align-items:flex-start;
-        gap:40px;
-        max-width:1000px;
-        margin:0 auto;
-      }
-    }
-
-    .flower{text-align:center;}
-    .flower img{
+    .flower-block img{
       width:220px;
       height:auto;
       display:block;
     }
     @media (min-width:768px){
-      .flower img{width:240px;}
+      .flower-block img{width:240px;}
     }
     @media (min-width:1200px){
-      .flower img{width:260px;}
+      .flower-block img{width:260px;}
+    }
+
+    .tasks-scroll{
+      flex:1;
+      min-height:0;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:0 16px 100px;
+    }
+
+    .tasks-scroll::-webkit-scrollbar{
+      width:0;
+      height:0;
+    }
+    .tasks-scroll{
+      scrollbar-width:none;
     }
 
     .tasks-area{
       width:100%;
       max-width:360px;
+      margin:0 auto;
       display:flex;
       flex-direction:column;
       gap:12px;
     }
+
     .task-input{
       width:100%;
       padding:12px 14px;
@@ -225,12 +241,46 @@
       line-height:1;
       text-decoration:none;
       margin:20px auto 0;
+      background:transparent;
+    }
+
+    .body-block-desktop{
+      width:100%;
+      display:none;
+      flex-direction:row;
+      justify-content:center;
+      align-items:flex-start;
+      gap:40px;
+      max-width:1000px;
+      margin:24px auto 0;
+    }
+
+    .flower{
+      text-align:center;
+    }
+    .flower img{
+      width:220px;
+      height:auto;
+      display:block;
     }
     @media (min-width:768px){
-      .add-btn{
-        margin:24px 0 0;
-        align-self:flex-start;
-      }
+      .flower img{width:240px;}
+    }
+    @media (min-width:1200px){
+      .flower img{width:260px;}
+    }
+
+    .tasks-area-desktop{
+      width:100%;
+      max-width:360px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    @media (min-width:768px){
+      .mobile-column{display:none;}
+      .body-block-desktop{display:flex;}
     }
 
     .sidebar{
@@ -275,6 +325,7 @@
       gap:32px;
       padding:16px;
       border-radius:0 0 30px 30px;
+      border-top:2px solid var(--field-br);
     }
     @media (min-width:768px){
       .mobilebar{display:none;}
@@ -299,6 +350,7 @@
     <div class="layout">
       <main class="layout__main">
         <section class="screen">
+
           <header class="header">
             <div class="header__title">Уровень 5</div>
             <div class="progress">
@@ -306,12 +358,28 @@
             </div>
           </header>
 
-          <div class="body-block">
+          <div class="mobile-column">
+            <div class="flower-block">
+              <img src="big_flower.png" alt="Цветочек" />
+            </div>
+
+            <div class="tasks-scroll">
+              <div class="tasks-area">
+                <input class="task-input" placeholder="Задача 1" />
+                <input class="task-input" placeholder="Задача 2" />
+                <input class="task-input" placeholder="Задача 3" />
+                <input class="task-input" placeholder="Задача 4" />
+                <a class="add-btn" href="create.html">+</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="body-block-desktop">
             <div class="flower">
               <img src="big_flower.png" alt="Цветочек" />
             </div>
 
-            <div class="tasks-area">
+            <div class="tasks-area-desktop">
               <input class="task-input" placeholder="Задача 1" />
               <input class="task-input" placeholder="Задача 2" />
               <input class="task-input" placeholder="Задача 3" />
@@ -319,6 +387,7 @@
               <a class="add-btn" href="create.html">+</a>
             </div>
           </div>
+
         </section>
       </main>
 
@@ -363,5 +432,47 @@
       </a>
     </nav>
   </div>
+
+  <script>
+    (function(){
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      if(!isMobile) return;
+
+      const order = ["index.html","main.html","create.html"];
+      let current = window.location.pathname.split("/").pop() || "index.html";
+      const i = order.indexOf(current);
+
+      let startX=0,startY=0,endX=0,endY=0;
+
+      document.addEventListener("touchstart", e=>{
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+      }, {passive:true});
+
+      document.addEventListener("touchend", e=>{
+        const t = e.changedTouches[0];
+        endX = t.clientX;
+        endY = t.clientY;
+
+        const dx = endX - startX;
+        const dy = endY - startY;
+
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+        const threshold = 60;
+
+        if (absDx > threshold && absDx > absDy) {
+          if (dx < 0 && i < order.length - 1) {
+            window.location.href = order[i+1];
+          }
+          if (dx > 0 && i > 0) {
+            window.location.href = order[i-1];
+          }
+        }
+      }, {passive:true});
+    })();
+  </script>
 </body>
 </html>

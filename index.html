@@ -18,7 +18,7 @@
       --btn:#3b8f56;
       --btn-hover:#2f7d49;
       --card:#ffffff;
-      --card-shadow:0 18px 46px rgba(40,66,52,.10)
+      --card-shadow:0 0 60px rgba(0,0,0,.6);
     }
 
     body.page{
@@ -36,7 +36,7 @@
       aspect-ratio:9/16;
       background:linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
       border-radius:30px;
-      box-shadow:0 0 60px rgba(0,0,0,.6);
+      box-shadow:var(--card-shadow);
       overflow:hidden;
       display:flex;
       align-items:center;
@@ -69,9 +69,9 @@
       width:min(384px,100% - 32px);
       margin-inline:auto;
       padding:24px 20px 20px;
-      background:var(--card);
+      background:#fff;
       border-radius:22px;
-      box-shadow:var(--card-shadow);
+      box-shadow:0 18px 46px rgba(40,66,52,.10);
       text-align:center
     }
 
@@ -217,5 +217,47 @@
       </section>
     </main>
   </div>
+
+  <script>
+    (function(){
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      if(!isMobile) return;
+
+      const order = ["index.html","main.html","create.html"];
+      let current = window.location.pathname.split("/").pop() || "index.html";
+      const i = order.indexOf(current);
+
+      let startX=0,startY=0,endX=0,endY=0;
+
+      document.addEventListener("touchstart", e=>{
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+      }, {passive:true});
+
+      document.addEventListener("touchend", e=>{
+        const t = e.changedTouches[0];
+        endX = t.clientX;
+        endY = t.clientY;
+
+        const dx = endX - startX;
+        const dy = endY - startY;
+
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+        const threshold = 60;
+
+        if (absDx > threshold && absDx > absDy) {
+          if (dx < 0 && i < order.length - 1) {
+            window.location.href = order[i+1];
+          }
+          if (dx > 0 && i > 0) {
+            window.location.href = order[i-1];
+          }
+        }
+      }, {passive:true});
+    })();
+  </script>
 </body>
 </html>

@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Органайзер задач — Создать задачу</title>
+
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+  />
+
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%}
@@ -31,6 +37,7 @@
       justify-content:center;
       padding:16px;
     }
+
 
     .device{
       width:100%;
@@ -132,6 +139,66 @@
       .header__title{font-size:26px;}
     }
 
+    .tips{
+      width:100%;
+      max-width:360px;
+      margin:0 auto 24px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+
+    .tips__box{
+      width:100%;
+      border:2px solid var(--field-br);
+      border-radius:12px;
+      background:var(--field-bg);
+      box-shadow:0 8px 18px rgba(0,0,0,.05);
+      overflow:hidden;
+    }
+
+    .tips__swiper{
+      width:100%;
+    }
+
+    .tips__swiper .swiper-wrapper{
+     
+    }
+
+    .tips__swiper .swiper-slide{
+      padding:20px 16px 24px;
+      text-align:center;
+      color:var(--text);
+      font-size:15px;
+      line-height:1.5;
+      font-weight:600;
+      min-height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+ 
+    .tips .swiper-pagination{
+      position:static;
+      margin-top:8px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:6px;
+    }
+
+    .tips .swiper-pagination-bullet{
+      background:var(--panel-green);
+      opacity:.3;
+      width:8px;
+      height:8px;
+    }
+    .tips .swiper-pagination-bullet-active{
+      opacity:1;
+    }
+
+
     .form-block{
       width:100%;
       max-width:360px;
@@ -172,7 +239,9 @@
       font-size:16px;
       font-weight:600;
       text-decoration:none;
+      cursor:pointer;
     }
+
 
     .sidebar{
       display:none;
@@ -236,7 +305,7 @@
   </style>
 </head>
 <body class="page">
-  <div class="device">
+  <div class="device" id="app-shell">
     <div class="layout">
       <main class="layout__main">
         <section class="screen">
@@ -244,6 +313,24 @@
             <div class="header__title">Создать задачу</div>
           </header>
 
+          <div class="tips">
+            <div class="tips__box">
+              <div class="tips__swiper swiper">
+                <div class="swiper-wrapper">
+                  <div class="swiper-slide">
+                    Не забывай ставить дедлайн — задачи без дедлайна живут вечно 😼
+                  </div>
+                  <div class="swiper-slide">
+                    Маленькие шаги каждый день = большой прогресс 🌱
+                  </div>
+                  <div class="swiper-slide">
+                    Сделай самую неприятную задачу первой — потом весь день пройдет хорошо 🤍
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="swiper-pagination"></div>
+          </div>
           <form class="form-block" action="main.html">
             <input class="task-field" placeholder="Название" required />
             <input class="task-field" placeholder="Периодичность" required />
@@ -298,5 +385,95 @@
       </a>
     </nav>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <script>
+    const tipsSwiper = new Swiper('.tips__swiper', {
+      loop: true,
+      grabCursor: true,
+      pagination: {
+        el: '.tips .swiper-pagination',
+        clickable: true,
+      },
+    });
+  </script>
+
+  <script>
+    (function(){
+      const order = ["index.html","main.html","create.html"];
+
+ 
+      let current = window.location.pathname.split("/").pop() || "index.html";
+      let i = order.indexOf(current);
+
+      let startX = 0;
+      let startY = 0;
+      let endX = 0;
+      let endY = 0;
+      let isDown = false;
+
+      const THRESHOLD = 60; 
+      function isInteractive(el){
+        if (!el) return false;
+        const tag = (el.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "button" || tag === "a") {
+          return true;
+        }
+       
+        if (el.closest && el.closest(".form-block")) return true;
+        if (el.closest && el.closest(".tips")) return true;
+        return false;
+      }
+
+      function onStart(x, y, target){
+        if (isInteractive(target)) return; 
+        isDown = true;
+        startX = x;
+        startY = y;
+      }
+
+      function onEnd(x, y){
+        if (!isDown) return;
+        isDown = false;
+        endX = x;
+        endY = y;
+
+        const dx = endX - startX;
+        const dy = endY - startY;
+
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+     
+        if (absDx > THRESHOLD && absDx > absDy) {
+      
+          if (dx < 0 && i < order.length - 1) {
+            window.location.href = order[i + 1];
+            return;
+          }
+      
+          if (dx > 0 && i > 0) {
+            window.location.href = order[i - 1];
+            return;
+          }
+        }
+      }
+
+      const shell = document.getElementById("app-shell");
+
+      shell.addEventListener("pointerdown", e => {
+        onStart(e.clientX, e.clientY, e.target);
+      }, {passive:true});
+
+      shell.addEventListener("pointerup", e => {
+        onEnd(e.clientX, e.clientY);
+      }, {passive:true});
+
+      shell.addEventListener("pointercancel", () => {
+        isDown = false;
+      }, {passive:true});
+    })();
+  </script>
 </body>
 </html>
